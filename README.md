@@ -77,7 +77,7 @@ Với mỗi mẫu huấn luyện gồm **ảnh** `I`, **câu truy vấn** `T` (c
    - `L_BGE`, `L_TSE`: loss căn chỉnh toàn cục và loss TSE (mặc định là `TAL`, kế thừa từ RDE/CECA).
    - `L_H-TCAW`: loss căn chỉnh ba chiều summary–text–image, có trọng số theo từng mẫu.
 
-### 2.2. SMIO ([model/smio.py](2026-CVPR-CECA/model/smio.py))
+### 2.2. SMIO ([model/smio.py](maincode/model/smio.py))
 
 SMIO coi summary là **một cách diễn giải ngữ nghĩa của ảnh**, không phải một phương thức ngang hàng với ảnh. Vì vậy SMIO không dùng cross-attention ảnh–summary và không cộng thẳng đặc trưng summary vào token ảnh. Với `R` kênh low-rank:
 
@@ -95,7 +95,7 @@ V'  = V + η · Dropout(Δ)
 - Số tham số của SMIO là `3·R·D + 4·D`: R=8 → ~14.3K, R=16 → ~26.6K, R=32 → ~51.2K, R=64 → ~100.4K tham số.
 - Biến thể `static_low_rank` dùng cùng toán tử nhưng cố định `m = 1`, tức bỏ điều biến từ summary. Biến thể này dùng để ablation.
 
-### 2.3. H-TCAW ([model/tcaw.py](2026-CVPR-CECA/model/tcaw.py))
+### 2.3. H-TCAW ([model/tcaw.py](maincode/model/tcaw.py))
 
 Loss CAWL của CECA có ba thành phần cho mỗi mẫu `i`: `L_s2t` (summary→text), `L_s2v` (summary→image) và `L_t2v` (text↔image). H-TCAW gộp chúng lại:
 
@@ -165,7 +165,7 @@ pip install ftfy regex prettytable easydict pyyaml scipy scikit-learn tensorboar
 
 ### 4.2. File summary (chat JSON)
 
-Mỗi ảnh cần một summary do MLLM sinh ra. Với RSTPReid, file đã có sẵn ở [data/RSTP_CECA.json](2026-CVPR-CECA/data/RSTP_CECA.json) (20.505 mục). Mỗi mục có dạng:
+Mỗi ảnh cần một summary do MLLM sinh ra. Với RSTPReid, file đã có sẵn ở [data/RSTP_CECA.json](maincode/data/RSTP_CECA.json) (20.505 mục). Mỗi mục có dạng:
 
 ```json
 {
@@ -180,7 +180,7 @@ Mỗi ảnh cần một summary do MLLM sinh ra. Với RSTPReid, file đã có s
 Code ghép summary với ảnh qua `img_path` (hoặc `file_path` / `image_path`) và lấy trường `summary` trong `dialogue`. Đường dẫn file JSON được truyền bằng `--chat_json_map`:
 
 ```bash
---chat_json_map '{"RSTPReid": "/abs/path/2026-CVPR-CECA/data/RSTP_CECA.json"}'
+--chat_json_map '{"RSTPReid": "/abs/path/maincode/data/RSTP_CECA.json"}'
 ```
 
 Nên bật `--require_chat`: khi một ảnh không tìm thấy summary, quá trình train sẽ dừng ngay với lỗi `KeyError: Chat not found`, thay vì âm thầm train với summary rỗng.
@@ -194,7 +194,7 @@ Nên bật `--require_chat`: khi một ảnh không tìm thấy summary, quá tr
 Nên chạy bước này trước khi train, để chắc chắn SMIO và H-TCAW hoạt động đúng. Bước này chạy được trên CPU, mất vài giây:
 
 ```bash
-cd 2026-CVPR-CECA
+cd maincode
 python -m unittest discover -s tests -v
 ```
 
@@ -212,7 +212,7 @@ Kết quả mong đợi: `Ran 30 tests ... OK`, gồm 8 test SMIO và 22 test H-
 Đây là đúng cấu hình mà notebook Kaggle dùng:
 
 ```bash
-cd 2026-CVPR-CECA
+cd maincode
 
 DATASET=RSTPReid
 ROOT_DIR=/path/to/datasets          # thư mục chứa RSTPReid/
@@ -300,14 +300,14 @@ Kaggle đã ngừng hỗ trợ P100, nên hãy chọn **Settings → Accelerator
 
 Thêm các mục sau làm **Input** của notebook (dạng dataset hoặc file zip/tar, notebook tự giải nén):
 
-1. **Mã nguồn**: thư mục `2026-CVPR-CECA/`, hoặc file zip của thư mục đó.
+1. **Mã nguồn**: thư mục `maincode/`, hoặc file zip của thư mục đó.
 2. **Dataset**: thư mục `RSTPReid/` có `imgs/` và `data_captions.json`.
 3. **Summary JSON**: `RSTP_CECA.json`. File này đã có trong `data/` của mã nguồn, notebook tự tìm thấy.
 4. *(Tuỳ chọn)* `ViT-B-16.pt`. Nếu không có, cần bật Internet để tải CLIP.
 
 ### 7.2. Notebook phương pháp chính
 
-Mở [kaggle_ceca_p100_train.ipynb](2026-CVPR-CECA/kaggle_ceca_p100_train.ipynb) rồi bấm **Run All**. Notebook này dùng được trên T4: bước cài lại torch chỉ chạy khi phát hiện P100, nên trên T4 sẽ được bỏ qua. Các bước trong notebook:
+Mở [kaggle_ceca_p100_train.ipynb](maincode/kaggle_ceca_p100_train.ipynb) rồi bấm **Run All**. Notebook này dùng được trên T4: bước cài lại torch chỉ chạy khi phát hiện P100, nên trên T4 sẽ được bỏ qua. Các bước trong notebook:
 
 | Mục | Việc làm |
 |---|---|
@@ -347,14 +347,14 @@ Bảng này giúp tách riêng đóng góp của từng thành phần:
 
 ## 9. Ablation study: rank R của SMIO
 
-Thư mục [ablation_study/](2026-CVPR-CECA/ablation_study/) có 4 notebook Kaggle (đã chỉnh cho T4), mỗi notebook chạy một giá trị R trên RSTPReid:
+Thư mục [ablation_study/](maincode/ablation_study/) có 4 notebook Kaggle (đã chỉnh cho T4), mỗi notebook chạy một giá trị R trên RSTPReid:
 
 | Notebook | R |
 |---|---|
-| [ablation_smio_rank_R8_RSTPReid.ipynb](2026-CVPR-CECA/ablation_study/ablation_smio_rank_R8_RSTPReid.ipynb) | 8 |
-| [ablation_smio_rank_R16_RSTPReid.ipynb](2026-CVPR-CECA/ablation_study/ablation_smio_rank_R16_RSTPReid.ipynb) | 16 |
-| [ablation_smio_rank_R32_RSTPReid.ipynb](2026-CVPR-CECA/ablation_study/ablation_smio_rank_R32_RSTPReid.ipynb) | 32 |
-| [ablation_smio_rank_R64_RSTPReid.ipynb](2026-CVPR-CECA/ablation_study/ablation_smio_rank_R64_RSTPReid.ipynb) | 64 |
+| [ablation_smio_rank_R8_RSTPReid.ipynb](maincode/ablation_study/ablation_smio_rank_R8_RSTPReid.ipynb) | 8 |
+| [ablation_smio_rank_R16_RSTPReid.ipynb](maincode/ablation_study/ablation_smio_rank_R16_RSTPReid.ipynb) | 16 |
+| [ablation_smio_rank_R32_RSTPReid.ipynb](maincode/ablation_study/ablation_smio_rank_R32_RSTPReid.ipynb) | 32 |
+| [ablation_smio_rank_R64_RSTPReid.ipynb](maincode/ablation_study/ablation_smio_rank_R64_RSTPReid.ipynb) | 64 |
 
 - Ngoài R, mọi tham số khác giữ nguyên để so sánh công bằng: η = 0.10, dropout = 0.10, `hybrid_bc`, β = 0.30, τ = 0.07, seed 1, 60 epoch, batch 64.
 - Log của mỗi rank nằm riêng trong `ceca_logs_ablation/smio_rank_R{R}/`. Notebook kiểm tra `train_log.txt` có đúng `smio_rank=R` không.
