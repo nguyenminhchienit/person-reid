@@ -1,0 +1,42 @@
+#!/bin/bash
+root_dir=/data01/zh_2023/text-image_retrival
+tau=0.015 
+margin=0.1
+noisy_rate=0.0  #0.0 0.2 0.5 0.8
+select_ratio=0.3
+loss=TAL
+DATASET_NAME=CUHK-PEDES
+sampler=random
+num_instance=4
+# CUHK-PEDES ICFG-PEDES RSTPReid
+
+noisy_file=./noiseindex/${DATASET_NAME}_${noisy_rate}.npy
+CUDA_VISIBLE_DEVICES=1 \
+    python train.py \
+    --noisy_rate $noisy_rate \
+    --noisy_file $noisy_file \
+    --name RDE \
+    --img_aug \
+    --txt_aug \
+    --batch_size 64 \
+    --sampler $sampler \
+    --num_instance $num_instance \
+    --select_ratio $select_ratio \
+    --tau $tau \
+    --root_dir $root_dir \
+    --output_dir run_logs \
+    --margin $margin \
+    --dataset_name $DATASET_NAME \
+    --loss_names ${loss}+sr${select_ratio}_tau${tau}_margin${margin}_n${noisy_rate} \
+    --num_epoch 60 \
+    --require_chat \
+    --chat_dir chats \
+    --chat_exts ".txt,.json" \
+    --use_adaptive_gate
+
+# Adaptive gate ablation:
+#   add --use_adaptive_gate
+# VI-RDA ablation:
+#   add --use_vi_rda --vi_rda_json /path/to/vi_rda_train_qwen7b_all.json \
+#       --lambda_vrda 0.02 --vrda_warmup_epoch 1 --vrda_temperature 0.02 \
+#       --vrda_loss_type cosine --detach_s_aug --num_vi_rda_aug 3

@@ -1,0 +1,6 @@
+MODEL:
+  TCAW:
+    ENABLED: true
+    CONFIDENCE_MODE: triangular_jsd
+    TOKEN_TEMPERATURE: 0.07
+    BLEND_WEIGHT: 0.30

@@ -1,0 +1,45 @@
+# ---- Python ----
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.venv/
+venv/
+env/
+
+# ---- Jupyter ----
+.ipynb_checkpoints/
+
+# ---- Training outputs (logs, checkpoints, TensorBoard) ----
+logs/
+run_logs/
+ceca_logs*/
+ceca_logs_ablation/
+events.out.tfevents.*
+*.pth
+*.pt
+*.ckpt
+
+# ---- Kaggle working artifacts ----
+kaggle_unpacked/
+ceca_dataset_aliases/
+ceca_logs_*.zip
+ablation_smio_rank_R*_*.json
+.p100_torch_241_cu118_ready
+
+# ---- Datasets (too large for git; keep data/RSTP_CECA.json and the BPE vocab) ----
+RSTPReid/
+CUHK-PEDES/
+ICFG-PEDES/
+imgs/
+
+# ---- Secrets / local settings ----
+.env
+kaggle.json
+.claude/settings.local.json
+
+# ---- Editor / OS ----
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

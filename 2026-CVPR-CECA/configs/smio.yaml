@@ -1,0 +1,12 @@
+MODEL:
+  MIXER_TYPE: smio
+  TCAW:
+    ENABLED: true
+    CONFIDENCE_MODE: hybrid_bc
+    TOKEN_TEMPERATURE: 0.07
+    BLEND_WEIGHT: 0.30
+
+SMIO:
+  RANK: 8
+  ETA: 0.10
+  DROPOUT: 0.10
