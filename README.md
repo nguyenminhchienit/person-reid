@@ -1,13 +1,11 @@
-# CECA + SMIO + H-TCAW — Hướng dẫn chạy code
-
-Repo này là bản mở rộng của **CECA** (*Tackling Alignment Ambiguity in Person Retrieval through Conversational Attribute Mining*, CVPR 2026) cho bài toán truy hồi người từ văn bản sang ảnh (text-to-image person retrieval). Repo bổ sung hai thành phần mới:
+# SMIO + H-TCAW
 
 | Thành phần | Vai trò | File chính |
 |---|---|---|
-| **SMIO** — *Summary-Modulated Interaction Operator* | Tinh chỉnh token ảnh của gallery, dùng bản tóm tắt (summary) do MLLM sinh ra làm tín hiệu điều biến | [model/smio.py](2026-CVPR-CECA/model/smio.py) |
-| **H-TCAW** — *Hybrid Triangular Consistency-Aware Weighting* | Đánh trọng số cho từng mẫu trong loss căn chỉnh summary–text–image, dựa trên độ nhất quán tam giác ở mức token | [model/tcaw.py](2026-CVPR-CECA/model/tcaw.py) |
+| **SMIO** — *Summary-Modulated Interaction Operator* | Tinh chỉnh token ảnh của gallery, dùng bản tóm tắt (summary) do MLLM sinh ra làm tín hiệu điều biến | [model/smio.py](maincode/model/smio.py) |
+| **H-TCAW** — *Hybrid Triangular Consistency-Aware Weighting* | Đánh trọng số cho từng mẫu trong loss căn chỉnh summary–text–image, dựa trên độ nhất quán tam giác ở mức token | [model/tcaw.py](maincode/model/tcaw.py) |
 
-Hai module được ghép vào mô hình ở [model/build.py](2026-CVPR-CECA/model/build.py). Toàn bộ mã nguồn nằm trong thư mục [2026-CVPR-CECA/](2026-CVPR-CECA/). **Mọi lệnh bên dưới đều chạy từ thư mục này.**
+Hai module được ghép vào mô hình ở [model/build.py](maincode/model/build.py). Toàn bộ mã nguồn nằm trong thư mục [maincode/](maincode/). **Mọi lệnh bên dưới đều chạy từ thư mục này.**
 
 ---
 
@@ -31,7 +29,7 @@ Hai module được ghép vào mô hình ở [model/build.py](2026-CVPR-CECA/mod
 ## 1. Cấu trúc thư mục
 
 ```
-2026-CVPR-CECA/
+maincode/
 ├── train.py                     # Điểm vào huấn luyện (train + test cuối với best.pth/last.pth)
 ├── test.py                      # Đánh giá lại một checkpoint đã lưu
 ├── configs/                     # Cấu hình YAML cho từng biến thể
@@ -376,7 +374,7 @@ done
 ## 10. Đánh giá checkpoint
 
 ```bash
-cd 2026-CVPR-CECA
+cd maincode
 python test.py \
   --config_file logs/RSTPReid/<thư_mục_run>/configs.yaml \
   --checkpoint best.pth,last.pth
