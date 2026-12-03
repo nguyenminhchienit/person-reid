@@ -327,25 +327,7 @@ Muốn chạy thêm baseline để so sánh, thêm tên thí nghiệm vào biế
 
 ---
 
-## 8. Các cấu hình và thí nghiệm so sánh
-
-| Thí nghiệm | Lệnh (thay cho các tham số tương ứng ở mục 6.1) | Mixer gallery | Loss căn chỉnh summary |
-|---|---|---|---|
-| CECA gốc | `--config_file configs/ceca_baseline.yaml --mixer_type bcm` | BCM | CAWL |
-| H-TCAW + BCM | `--config_file configs/tcaw.yaml --mixer_type bcm` | BCM | H-TCAW |
-| Không mixer | `--config_file configs/tcaw.yaml --mixer_type none` | — | H-TCAW |
-| Low-rank tĩnh | `--config_file configs/tcaw.yaml --mixer_type static_low_rank` | SMIO với `m = 1` | H-TCAW |
-| **SMIO + H-TCAW (đề xuất)** | `--config_file configs/smio.yaml --mixer_type smio` | **SMIO** | **H-TCAW** |
-| SMIO + CAWL | `--config_file configs/smio.yaml --mixer_type smio --no_tcaw` | SMIO | CAWL |
-| SMIO + TCAW-JSD | `... --tcaw_confidence_mode triangular_jsd` | SMIO | TCAW (JSD) |
-
-Bảng này giúp tách riêng đóng góp của từng thành phần:
-- So **Low-rank tĩnh** với **SMIO** để thấy vai trò của điều biến từ summary.
-- So **SMIO + CAWL** với **SMIO + H-TCAW** để thấy vai trò của H-TCAW.
-
----
-
-## 9. Ablation study: rank R của SMIO
+## 8. Ablation study: rank R của SMIO
 
 Thư mục [ablation_study/](maincode/ablation_study/) có 4 notebook Kaggle (đã chỉnh cho T4), mỗi notebook chạy một giá trị R trên RSTPReid:
 
@@ -371,7 +353,7 @@ done
 
 ---
 
-## 10. Đánh giá checkpoint
+## 9. Đánh giá checkpoint
 
 ```bash
 cd maincode
@@ -389,7 +371,7 @@ python test.py \
 
 ---
 
-## 11. Đọc log và các chỉ số theo dõi
+## 10. Đọc log và các chỉ số theo dõi
 
 Xem bằng TensorBoard:
 
@@ -407,20 +389,6 @@ tensorboard --logdir logs
 | H-TCAW | `weight_hybrid_*` | Trọng số cuối cùng (tổng trong batch ≈ 1, nên mean ≈ 1/B) |
 | H-TCAW | `bhattacharyya_overlap_*`, `direct_indirect_cosine_mean` | Mức nhất quán giữa đường trực tiếp và đường gián tiếp qua ảnh |
 | H-TCAW | `summary/query/image_valid_tokens_mean` | Số token hợp lệ sau khi áp mask; giúp kiểm tra tokenizer và summary |
-
----
-
-## 12. Lỗi thường gặp
-
-| Lỗi | Nguyên nhân / cách xử lý |
-|---|---|
-| `KeyError: Chat not found for: ...` | Ảnh không có summary trong JSON. Kiểm tra lại đường dẫn `--chat_json_map` và kiểm tra `img_path` trong JSON có khớp tên ảnh không |
-| `RuntimeError: '.../data_captions.json' is not available` | `--root_dir` đang trỏ sai. Nó phải là thư mục **cha** của `RSTPReid/` |
-| `No valid content tokens after removing padding/BOS/EOS` | Có summary hoặc caption rỗng. Bật `--require_chat` và làm sạch file JSON |
-| `no kernels for sm_60` / `CUDA error: no kernel image` | Bản torch không hỗ trợ GPU đang dùng (ví dụ P100 với torch mới). Trên Kaggle, hãy chuyển sang T4 |
-| CUDA out of memory | Giảm `--test_batch_size` (ví dụ 128), sau đó mới tính đến giảm `--batch_size` |
-| `ImportError` liên quan PIL | Cài lại Pillow: `pip install --force-reinstall pillow==10.4.0` |
-| `--smio_rank` truyền vào nhưng có vẻ không có tác dụng | Kiểm tra `configs.yaml` của run, hoặc tìm dòng `smio_rank=` trong `train_log.txt`. Tham số dòng lệnh luôn ghi đè YAML |
 
 ---
 
